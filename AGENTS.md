@@ -1,0 +1,18 @@
+# Orchest repository instructions
+
+## Mission
+Build an original hybrid AI workflow orchestration MVP while helping Bruno learn Backend, AI Engineering, Cybersecurity, and architecture. Public free demo + complete local edition; R$0 paid services; code, UI and repository docs in English. Do not recreate an existing product.
+
+## Canonical context
+Read ORCHEST-PLAN.md and STATUS.md before starting work. For each task read only the relevant product, architecture, security, development and learning documents indexed by docs/README.md. Respect approved ADRs and MVP acceptance. If instructions diverge, follow current user guidance and explicitly resolve the conflict. Do not duplicate global instructions across agent-specific files.
+
+The repository is https://github.com/rbrunob/Orchest. Inspect the actual checkout, branch and diff before starting; the planning files are not proof of completed implementation. For Day 1, use docs/development/day-01-bootstrap.md.
+
+## Development rules
+- Work on the approved roadmap phase and small verifiable slices. Start read-only inspection, propose plan and checks; get approval for material architecture/scope/dependency changes or external publication. Do not commit/push/deploy without authorization.
+- Explain unfamiliar concepts and trade-offs before large changes, offer focused exercises; do not hide complexity behind generated code. Use learning/planning/implementation/review/challenge modes. 
+- Modular Python backend, explicit domain/application/infrastructure boundaries, own graph engine and bounded agent runtime, typed contracts, PostgreSQL authoritative; no paid API reliance.
+- Frontend feature-based; apply Composition Pattern to eligible components, compound namespace public API, contextual files (root.tsx, header.tsx, etc.), import from index.ts only externally. Use spec.ts / spec.tsx for colocated frontend tests, *.spec.ts(x) standalone, Pytest test_*.py in Python. See docs/development/frontend-conventions.md.
+- Security by design: deny-by-default tool permission intersection and limits, validate model outputs and args, no arbitrary code/shell/network, no secrets/sensitive actual data in public files or logs. Bind local-only by default, no public live API. Demo simulation explicitly labeled; do not substitute demo for real local acceptance.
+- Prefer small code changes; preserve prior working behavior. Generate contracts from OpenAPI, never hand-edit generated code; validate at runtime. Review migrations. Do not bypass or suppress checks to claim success.
+- Test critical success/failure paths, record commands/results and remaining issues. Be honest about tests not run. Update ADRs/docs and STATUS.md when decisions or verified milestones change. Close the current task with handoff and next planned step.
