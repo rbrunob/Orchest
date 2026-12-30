@@ -1,9 +1,16 @@
 # Frontend conventions — Composition Pattern
 
-React with TypeScript, feature-based architecture. Apply composition to components with meaningful structural variants, reused subsections, or optional content (workflow nodes, cards, dialogs, sidebars, dropdowns, panels, notifications, data tables, execution timelines). Avoid forced decomposition of simple buttons, badges, spinners. Use shadcn/ui primitives and preserve accessibility, keyboard behavior, semantics and styling. Tailwind; state scoped to feature with Zustand when needed; TanStack Query for remote state, Zod for forms/runtime data as needed.
+Organize React and TypeScript code by feature. Use the Compound Component form of the Composition Pattern when consumers need explicit control over distinct parts, such as including a header, adding actions, or composing the content of a workflow node. Give each of those parts its own contextual file and group them under one public namespace. For a component with a fixed structure, keep the public component together and use props or variants for its supported options.
+
+Use shadcn/ui primitives with Tailwind and preserve accessibility, keyboard behavior, semantics, and styling. Scope shared client state to the feature with Zustand when needed. Use TanStack Query for remote state and Zod for forms and runtime data as needed.
 
 ## Contextual file names and public API (explicit user decision)
-Folder names provide context. Do not repeat folder prefix in internal filenames.
+
+When a feature exposes one standalone React component, define it in the feature's `index.tsx` and use a named export. Consumers import from the feature folder. For example, `features/health/index.tsx` defines `HealthStatus`, and `App.tsx` imports it with `import { HealthStatus } from "@/features/health";`. Keep feature-specific helpers and tests beside the component.
+
+Use `index.ts` as the public entry point for compound components and for modules that group multiple exports.
+
+Folder names provide context for component parts. Give those parts short names such as `root.tsx` and `header.tsx`. Test files follow the naming convention below.
 
 ```text
 components/
@@ -16,7 +23,7 @@ components/
     ├── status.tsx
     ├── footer.tsx
     ├── actions.tsx
-    ├── spec.tsx
+    ├── workflow-node.spec.tsx
     └── index.ts
 ```
 
@@ -42,12 +49,11 @@ import { WorkflowNode } from './components/workflow-node';
 </WorkflowNode.Root>
 ```
 
-The parts are internal to their parent component context; external consumers import only through index.ts, not ./workflow-node/header. Use ESLint boundaries/restricted import rules, including relative/aliased imports where feasible. Context only when subcomponents require shared behavior/state; if a part depends on Root, guard its context hook with a meaningful error. Do not add Context solely to enforce structural nesting for pure visual parts. File name alone does not prevent direct imports; test lint enforcement. Each part has its own responsibility; avoid boolean-prop proliferation. Clear public types. File/folder names kebab-case; exported components PascalCase.
+The parts are internal to their parent component context. External consumers import through the folder's public entry point. Use ESLint boundaries/restricted import rules, including relative/aliased imports where feasible. Context only when subcomponents require shared behavior/state; if a part depends on Root, guard its context hook with a meaningful error. Do not add Context solely to enforce structural nesting for pure visual parts. File name alone does not prevent direct imports; test lint enforcement. Each part has its own responsibility; avoid boolean-prop proliferation. Clear public types. File/folder names kebab-case; exported components PascalCase.
 
 ## Naming tests (explicit user decision)
-- Contextual colocated component test: spec.tsx; contextual utility/hook: spec.ts.
-- Standalone: name.spec.ts or name.spec.tsx; Playwright: name.spec.ts, separate E2E location.
-- Configure Vitest to include **/spec.ts and **/spec.tsx in addition to chosen *.spec.* patterns; ensure test runner excludes Playwright E2E and dependencies. Verify actual discovery and failure detection. Do not use bare test.tsx for frontend.
+- Use descriptive kebab-case names ending in `.spec.ts` or `.spec.tsx` for frontend tests, including colocated tests. Place each colocated test alongside the code it covers, for example `features/health/health.spec.tsx`. The suffix lets editor icon themes recognize test files.
+- Configure Vitest to discover tests with `src/**/*.spec.{ts,tsx}`. Verify test discovery and failure detection. Keep Playwright `*.spec.ts` files in the separate E2E directory.
 - Python follows Pytest test_*.py.
 - Test compound public API, allowed composition, interactions/accessibility, error guards, API/demo adapter parity and graph editor behavior.
 

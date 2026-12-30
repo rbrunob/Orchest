@@ -57,6 +57,14 @@ Complex backend module: domain/entities & repositories (contracts), application/
 
 Use pnpm Workspaces for JS; uv manages Python and lockfile; scripts delegate to uv/Compose, not shell-incompatible assumptions. Export OpenAPI without requiring paid model or live DB if possible. Commit generated contract + source schema or define reproducible CI diff; no hand editing generated types. Runtime validation remains necessary; types alone do not validate data. Local and demo adapters use shared data shapes.
 
+## Application configuration
+
+Keep shared, immutable configuration in a single file per app. Define environment overrides and their defaults in that file. Import the resolved values where they are used. Keep values specific to a single feature close to that feature.
+
+The web app exports shared configuration from `apps/web/src/config/index.ts`. It reads `VITE_API_BASE_PATH` as an optional override and exports `API_BASE_PATH` with `/api/v1` as its default. Use a same-origin prefix with no trailing slash, then append the endpoint path in the request module. Keep `VITE_*` values public because [Vite bundles them into the frontend](https://vite.dev/guide/env-and-mode#env-variables).
+
+Apply the same convention in the backend through a Python configuration module when it needs shared settings. Keep local environment files outside version control and use example files to document overrides.
+
 ## Dev workflow
 
 Start each feature or roadmap slice from `main` on a short-lived branch. Use `<type>/<short-description>` in lowercase English with hyphens. Choose a prefix that reflects the work, such as `feat/`, `fix/`, `refactor/`, `docs/`, `test/`, or `chore/`. Bruno creates the branch after reviewing the proposed name. Open a focused pull request into `main` when the slice is verified and publication is authorized.
