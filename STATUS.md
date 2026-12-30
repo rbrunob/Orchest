@@ -2,25 +2,46 @@
 
 **Repository:** https://github.com/rbrunob/Orchest  
 **Default branch:** main  
-**Verified snapshot (2026-12-29):** [commit 594ef273](https://github.com/rbrunob/Orchest/commit/594ef273541423f343f0c968db062f0eb10d16f9) — `docs: introduce Orchest, its architecture and MVP roadmap`. The remote main branch contains only the public README. No other remote branches were returned. Local files, uncommitted changes, installed tools and tests were not inspected. This package has not been added to the remote repository.
+**Initial snapshot (2026-12-29):** [commit 594ef273](https://github.com/rbrunob/Orchest/commit/594ef273541423f343f0c968db062f0eb10d16f9) contained the public README. The planning documents were later added to the repository. Day 1 implementation started on `feat/day-01-health-check` from `9b4dd49`.
 
 ## Planning and implementation
 
 Planning baseline approved: vision/hybrid MVP, stack, architecture, logical database model, monorepo/same-origin proxy/contract generation, feature-based Composition Pattern, contextual filenames, spec naming and 20-day roadmap. Independent Review is on hold.
 
 - [x] Public repository created with initial overview (verified on GitHub).
-- [ ] Import planning documents into the local checkout and review the diff.
+- [x] Import planning documents into the local checkout and review the diff.
+- [x] Day 1 FastAPI health route and backend test.
+- [x] Day 1 React health view through the Vite proxy.
 - [ ] Day 1 repository bootstrap and health checks
 - [ ] Day 6 deterministic async local workflow
 - [ ] Day 12 real hybrid local workflow
 - [ ] Day 17 complete interface and simulation demo
 - [ ] Day 20 tested release and public demo
 
-**Current phase:** Day 1, preparation. No production code, application startup, database migration, test, deployment, real model or license file has been verified. The roadmap's original dates remain January 4–23, 2027; work may begin earlier. Record actual work dates below; do not infer implementation progress from dates.
+**Current phase:** Day 1, bootstrap. The local backend route and browser health integration are verified. Compose and the full quality baseline are pending. The roadmap's original dates remain January 4–23, 2027. The log below records actual work dates.
 
-## First task
+## Next task
 
-Use [the Day 1 bootstrap guide](docs/development/day-01-bootstrap.md). Read AGENTS.md, ORCHEST-PLAN.md, the relevant docs in docs/README.md and the current roadmap day. Verify the existing local checkout and tools, do not overwrite changes, and propose the smallest reproducible vertical slice. The first functional goal is React → Vite proxy → FastAPI health response, not the workflow engine. Introduce Compose and baseline tests incrementally and record observed results. No automatic progression to later phases.
+Review the health integration diff before committing. Then add the local Compose baseline and complete the remaining quality checks using the [Day 1 bootstrap guide](docs/development/day-01-bootstrap.md).
+
+## Backend health verification
+
+Verified on Windows with CPython 3.13.17, uv 0.13.5, FastAPI 0.170.4, Pydantic 2.14.4, Uvicorn 0.58.0, pytest 9.2.0, and HTTPX 0.29.0. From `apps/backend`:
+
+- `uv sync --no-python-downloads --no-progress` created the virtual environment and lockfile.
+- `uv sync --locked --check --offline --no-cache --no-python-downloads` checked the environment and reported no changes.
+- The pytest contract test returned `404` before the route was added. `uv run --locked --offline --no-cache --no-python-downloads pytest -q` passed afterward with one test.
+- A live check against Uvicorn on `127.0.0.1:8000` returned HTTP `200` and `{"status":"ok"}`. The response schema at `/openapi.json` documents `"ok"` as the fixed value of `status`. The server stopped after the check.
+
+## Frontend health verification
+
+Bruno verified the app locally on Windows with pnpm 11.28.5, Vite 8.4.6, and Vitest 5.1.2.
+
+- The browser requested `/api/v1/health` on the Vite origin at `http://localhost:5173`. With Uvicorn running, the request returned HTTP `200` and the page displayed `API is healthy`. With Uvicorn stopped, the proxy returned HTTP `502` and the page displayed `API is unhealthy`. Restarting Uvicorn and reloading restored the healthy state.
+- `pnpm --filter web exec vitest run` discovered `health.spec.tsx` and passed both component tests for HTTP `200` and `502`.
+- `pnpm --filter web build` passed TypeScript compilation and the Vite production build.
+- `pnpm --filter web lint` passed without warnings after removing an unused catch parameter. The current lint script uses Oxlint.
+- The automated checks above ran before React Strict Mode was restored. The health view still worked in the browser after that change.
 
 ## Open implementation details
 
@@ -35,4 +56,6 @@ Read AGENTS.md, ORCHEST-PLAN.md, STATUS.md and docs/development/day-01-bootstrap
 | Date | Milestone | Evidence | Remaining |
 |---|---|---|---|
 | 2026-12-29 | Repository inspection | Remote main at 594ef273; README only | Import documents and verify local environment |
+| 2026-12-30 | Day 1 backend health route | Locked uv environment, one passing pytest test, and live HTTP 200 on loopback | Vite proxy, browser checks, and Compose baseline |
+| 2026-12-30 | Day 1 frontend health integration | Same-origin browser HTTP 200 and 502, two passing Vitest tests, successful build, and clean Oxlint run | Review integration diff, verify Compose, and complete the quality baseline |
 

@@ -52,7 +52,11 @@ UUID IDs, timezone-aware timestamps, relational integrity, JSONB for flexible ty
 
 Polyglot monorepo: apps/web, apps/backend, packages/contracts, infrastructure/docker, infrastructure/nginx, scripts, tests/e2e, docs, .github/workflows. pnpm Workspaces + uv, Docker Compose, root package.json commands. OpenAPI is API contract; export schema and generate TypeScript with openapi-typescript; track contract drift in CI. Two adapters share contract; demo maintains data without real API. GitHub public, short-lived branches, Conventional Commits, issues/PRs, ADRs, planned MIT license.
 
-Frontend feature-based modules, Composition Pattern where justified, Compound Components with public namespace such as WorkflowNode.Root/Header/Content. Files use folder context: workflow-node/root.tsx, header.tsx, content.tsx, spec.tsx, index.ts. No repeated folder prefix in internal filenames; only import via public index.ts from external consumers. Context only for shared behavior/state; preserve accessibility and use shadcn/ui primitives when appropriate. Simple components use ordinary props/variants. Specs naming: spec.tsx or spec.ts colocated; standalone *.spec.ts(x); E2E *.spec.ts. Configure Vitest include patterns to discover bare spec files; backend uses test_*.py. English code and documentation.
+Organize the frontend by feature and import through public folder entry points. Define a feature's single standalone public component directly in `index.tsx` with a named export. Use ordinary props or variants for simple components.
+
+Use the Compound Component form of the Composition Pattern when consumers need to arrange, omit, or combine distinct parts. Define those parts in contextual files such as `workflow-node/root.tsx`, `header.tsx`, and `content.tsx`. Group them in `index.ts` under a public namespace such as `WorkflowNode.Root`, `WorkflowNode.Header`, and `WorkflowNode.Content`. Use context for shared behavior or state, preserve accessibility, and use shadcn/ui primitives when appropriate.
+
+Use descriptive `*.spec.ts` and `*.spec.tsx` names for frontend tests, including colocated tests such as `health/health.spec.tsx`. Configure Vitest to discover these tests inside the web source tree. Place Playwright `*.spec.ts` files in the separate E2E directory. Backend tests use `test_*.py`. Code and documentation are in English.
 
 AGENTS.md is canonical instruction entry; CLAUDE.md and GEMINI.md direct agents to the same guidance. Context Bridge may be added later; no dependency now. Do not silently change approved decisions.
 
