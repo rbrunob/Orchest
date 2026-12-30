@@ -11,17 +11,18 @@ Planning baseline approved: vision/hybrid MVP, stack, architecture, logical data
 - [x] Public repository created with initial overview (verified on GitHub).
 - [x] Import planning documents into the local checkout and review the diff.
 - [x] Day 1 FastAPI health route and backend test.
+- [x] Day 1 React health view through the Vite proxy.
 - [ ] Day 1 repository bootstrap and health checks
 - [ ] Day 6 deterministic async local workflow
 - [ ] Day 12 real hybrid local workflow
 - [ ] Day 17 complete interface and simulation demo
 - [ ] Day 20 tested release and public demo
 
-**Current phase:** Day 1, bootstrap. The local backend health route is verified. Browser integration, Compose, and the full quality baseline are pending. The roadmap's original dates remain January 4–23, 2027. The log below records actual work dates.
+**Current phase:** Day 1, bootstrap. The local backend route and browser health integration are verified. Compose and the full quality baseline are pending. The roadmap's original dates remain January 4–23, 2027. The log below records actual work dates.
 
 ## Next task
 
-Verify pnpm availability, then connect a minimal React view to the relative `/api/v1/health` path through Vite. Check success and backend-unavailable states in the browser before adding Compose. Follow the [Day 1 bootstrap guide](docs/development/day-01-bootstrap.md).
+Review the health integration diff before committing. Then add the local Compose baseline and complete the remaining quality checks using the [Day 1 bootstrap guide](docs/development/day-01-bootstrap.md).
 
 ## Backend health verification
 
@@ -31,6 +32,16 @@ Verified on Windows with CPython 3.13.17, uv 0.13.5, FastAPI 0.170.4, Pydantic 2
 - `uv sync --locked --check --offline --no-cache --no-python-downloads` checked the environment and reported no changes.
 - The pytest contract test returned `404` before the route was added. `uv run --locked --offline --no-cache --no-python-downloads pytest -q` passed afterward with one test.
 - A live check against Uvicorn on `127.0.0.1:8000` returned HTTP `200` and `{"status":"ok"}`. The response schema at `/openapi.json` documents `"ok"` as the fixed value of `status`. The server stopped after the check.
+
+## Frontend health verification
+
+Bruno verified the app locally on Windows with pnpm 11.28.5, Vite 8.4.6, and Vitest 5.1.2.
+
+- The browser requested `/api/v1/health` on the Vite origin at `http://localhost:5173`. With Uvicorn running, the request returned HTTP `200` and the page displayed `API is healthy`. With Uvicorn stopped, the proxy returned HTTP `502` and the page displayed `API is unhealthy`. Restarting Uvicorn and reloading restored the healthy state.
+- `pnpm --filter web exec vitest run` discovered `health.spec.tsx` and passed both component tests for HTTP `200` and `502`.
+- `pnpm --filter web build` passed TypeScript compilation and the Vite production build.
+- `pnpm --filter web lint` passed without warnings after removing an unused catch parameter. The current lint script uses Oxlint.
+- The automated checks above ran before React Strict Mode was restored. The health view still worked in the browser after that change.
 
 ## Open implementation details
 
@@ -46,4 +57,5 @@ Read AGENTS.md, ORCHEST-PLAN.md, STATUS.md and docs/development/day-01-bootstrap
 |---|---|---|---|
 | 2026-12-29 | Repository inspection | Remote main at 594ef273; README only | Import documents and verify local environment |
 | 2026-12-30 | Day 1 backend health route | Locked uv environment, one passing pytest test, and live HTTP 200 on loopback | Vite proxy, browser checks, and Compose baseline |
+| 2026-12-30 | Day 1 frontend health integration | Same-origin browser HTTP 200 and 502, two passing Vitest tests, successful build, and clean Oxlint run | Review integration diff, verify Compose, and complete the quality baseline |
 
