@@ -26,6 +26,8 @@ git log -1 --oneline
 
 Compare the remote and branch with the recorded snapshot. Do not reset, clean, force-push, or overwrite local changes. Extract the planning ZIP into a temporary folder first, then copy its planning files into the repository root after comparing any existing names. `README.md` in this archive exactly matches the inspected remote version; if your checkout has a different README, retain your newer version. The archive does not include a .git directory, application source or credentials. Run `git status --short` and `git diff -- README.md` to inspect the result.
 
+Use `feat/day-01-health-check` for the browser-to-API health check. Verify the FastAPI route first. Then verify the Vite proxy and the browser's success and error states on the same branch. Follow the [development workflow](setup.md#dev-workflow) for commit messages and review.
+
 ## 2. Verify the environment
 
 On the local machine (PowerShell examples; adjust for your shell):

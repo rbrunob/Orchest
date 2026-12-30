@@ -58,7 +58,28 @@ Complex backend module: domain/entities & repositories (contracts), application/
 Use pnpm Workspaces for JS; uv manages Python and lockfile; scripts delegate to uv/Compose, not shell-incompatible assumptions. Export OpenAPI without requiring paid model or live DB if possible. Commit generated contract + source schema or define reproducible CI diff; no hand editing generated types. Runtime validation remains necessary; types alone do not validate data. Local and demo adapters use shared data shapes.
 
 ## Dev workflow
-Short-lived feat/, fix/, refactor/, docs/, test/, chore/ branches; main integration; small PRs and issues; conventional commits e.g. feat(engine): validate graphs; no unnecessary Git Flow. Public repository, planned MIT license for original work; check dependency licenses and confirm attribution. No commit/push/public deploy without actual user authorization for that action. English code, docs, UI, Git history; use Portuguese teaching if helpful.
+
+Start each feature or roadmap slice from `main` on a short-lived branch. Use `<type>/<short-description>` in lowercase English with hyphens. Choose a prefix that reflects the work, such as `feat/`, `fix/`, `refactor/`, `docs/`, `test/`, or `chore/`. Bruno creates the branch after reviewing the proposed name. Open a focused pull request into `main` when the slice is verified and publication is authorized.
+
+Use [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) with the format `<type>[optional scope]: <description>`. Put the scope in parentheses when it helps identify the affected area. Write a short, imperative description in English. Keep each commit focused on one logical change and include tests that verify it. Review the diff, run the relevant checks, and stage only the files that belong to the commit.
+
+- `feat(api): add the health endpoint` for a new API capability and its tests.
+- `fix(web): show an error when the health request fails` for a correction to existing behavior.
+- `docs: document the Git workflow` for a documentation-only change.
+
+Recommend a branch name at the start of each feature or roadmap slice and a commit message when a verified change is ready to commit. Commit, push, and public deployment each require Bruno's authorization. Use English for code, docs, UI, and Git history. Teaching can be in Portuguese.
+
+MIT is the planned license for original work. Check dependency licenses and confirm attribution.
+
+## Project versioning
+
+Orchest uses [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html) for project releases. Development starts at `0.0.0`. The first planned public MVP release is `0.1.0`, tagged `v0.1.0` after the [Day 20 acceptance checks](../learning/roadmap.md).
+
+- **PATCH** increases for backward-compatible fixes, for example `0.1.0` → `0.1.1`.
+- **MINOR** increases for new backward-compatible functionality and resets PATCH, for example `0.1.1` → `0.2.0`. During initial development (`0.y.z`), use a minor release for breaking changes and describe them in the release notes.
+- **MAJOR** increases for changes that break the stable public contract and resets MINOR and PATCH, for example `1.4.2` → `2.0.0`. Release `1.0.0` when Orchest commits to a stable public contract.
+
+Choose the version based on the changes included in the release. Use commit history to inform the decision and document user-facing changes in release notes. After verification and authorization, tag the release commit on `main` as `vMAJOR.MINOR.PATCH`. Publish any subsequent changes under a new version.
 
 ## CI/CD
 Progressively implement core lint/typecheck/unit/integration and contract drift; security scans (Gitleaks, Bandit, pip-audit/frontend dependency audit, Trivy); Docker build and compose smoke; Playwright; static Public Demo deploy after successful checks. Keep DB/model/broker private; local config example contains placeholders only. CI can use fake model; separately verify local real-model run before release. Do not falsely report passing tests. Publish only sanitized examples. 

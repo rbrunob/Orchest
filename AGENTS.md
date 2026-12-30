@@ -10,6 +10,7 @@ The repository is https://github.com/rbrunob/Orchest. Inspect the actual checkou
 
 ## Development rules
 - Work on the approved roadmap phase and small verifiable slices. Start read-only inspection, propose plan and checks; get approval for material architecture/scope/dependency changes or external publication. Do not commit/push/deploy without authorization.
+- Recommend a branch name before each feature or roadmap slice and a Conventional Commit message when a coherent change is ready to commit. Bruno creates branches. Follow the [development workflow](docs/development/setup.md#dev-workflow).
 - Explain unfamiliar concepts and trade-offs before large changes, offer focused exercises; do not hide complexity behind generated code. Use learning/planning/implementation/review/challenge modes. 
 - Modular Python backend, explicit domain/application/infrastructure boundaries, own graph engine and bounded agent runtime, typed contracts, PostgreSQL authoritative; no paid API reliance.
 - Frontend feature-based; apply Composition Pattern to eligible components, compound namespace public API, contextual files (root.tsx, header.tsx, etc.), import from index.ts only externally. Use spec.ts / spec.tsx for colocated frontend tests, *.spec.ts(x) standalone, Pytest test_*.py in Python. See docs/development/frontend-conventions.md.
