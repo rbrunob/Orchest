@@ -26,7 +26,7 @@ Planning baseline approved: vision/hybrid MVP, stack, architecture, logical data
 
 ## Next task
 
-Review the [Day 1 acceptance checklist](docs/development/day-01-bootstrap.md#5-acceptance-and-evidence) and confirm license attribution before starting Day 2 persistence and migrations.
+Complete the [Day 1 acceptance review](docs/development/day-01-bootstrap.md#5-acceptance-and-evidence) before starting Day 2 persistence and migrations.
 
 ## Backend health verification
 
@@ -88,9 +88,13 @@ The assistant repeated all three checks against the same checkout using the inst
 - The GitHub Actions `verify` job passed on Ubuntu 24.04. The job installed frontend and backend dependencies from the committed lockfiles and passed `pnpm lint`, `pnpm test`, and `pnpm typecheck`. See the [CI run](https://github.com/rbrunob/Orchest/actions/runs/52894490633).
 - [PR #6](https://github.com/rbrunob/Orchest/pull/6) was squash-merged into `main` on 2026-12-31. CI runs on pull requests targeting `main` and cancels superseded runs for each pull request.
 
+## Project license
+
+[PR #8](https://github.com/rbrunob/Orchest/pull/8) adds the root [MIT license](LICENSE) with the copyright notice `Copyright (c) 2026 rbrunob`. The license text was compared with the [standard MIT template](https://choosealicense.com/licenses/mit/), with only the year and copyright holder filled in.
+
 ## Open implementation details
 
-Pin compatible supported versions, select a local model after hardware verification, settle exact column lengths/defaults/constraints and Alembic migration design, policy default limits, live revocation implementation, browser-origin/host boundary validation, UI visual design and license attribution. MIT is the planned license but no LICENSE file is present in the inspected snapshot. Preserve approved scope; resolve choices with tested evidence.
+Pin compatible supported versions, select a local model after hardware verification, settle exact column lengths/defaults/constraints and Alembic migration design, policy default limits, live revocation implementation, browser-origin/host boundary validation, and UI visual design. Preserve approved scope; resolve choices with tested evidence.
 
 ## Reusable start prompt
 
