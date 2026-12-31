@@ -13,17 +13,18 @@ Planning baseline approved: vision/hybrid MVP, stack, architecture, logical data
 - [x] Day 1 FastAPI health route and backend test.
 - [x] Day 1 React health view through the Vite proxy.
 - [x] Day 1 PostgreSQL and Redis services through Docker Compose.
+- [x] Day 1 frontend lint with ESLint.
 - [ ] Day 1 repository bootstrap and health checks
 - [ ] Day 6 deterministic async local workflow
 - [ ] Day 12 real hybrid local workflow
 - [ ] Day 17 complete interface and simulation demo
 - [ ] Day 20 tested release and public demo
 
-**Current phase:** Day 1, bootstrap. The local backend route, browser health integration, and PostgreSQL and Redis Compose services are verified. The full quality baseline is pending. The roadmap's original dates remain January 4–23, 2027. The log below records actual work dates.
+**Current phase:** Day 1, bootstrap. The local backend route, browser health integration, PostgreSQL and Redis Compose services, and frontend ESLint setup are verified. The full quality baseline is pending. The roadmap's original dates remain January 4–23, 2027. The log below records actual work dates.
 
 ## Next task
 
-Review and commit the local Compose baseline. Then complete the remaining quality checks using the [Day 1 bootstrap guide](docs/development/day-01-bootstrap.md).
+Review and commit the frontend ESLint setup. Then configure Ruff for the backend and complete the remaining quality checks using the [Day 1 bootstrap guide](docs/development/day-01-bootstrap.md).
 
 ## Backend health verification
 
@@ -41,7 +42,7 @@ Bruno verified the app locally on Windows with pnpm 11.28.5, Vite 8.4.6, and Vit
 - The browser requested `/api/v1/health` on the Vite origin at `http://localhost:5173`. With Uvicorn running, the request returned HTTP `200` and the page displayed `API is healthy`. With Uvicorn stopped, the proxy returned HTTP `502` and the page displayed `API is unhealthy`. Restarting Uvicorn and reloading restored the healthy state.
 - `pnpm --filter web exec vitest run` discovered `health.spec.tsx` and passed both component tests for HTTP `200` and `502`.
 - `pnpm --filter web build` passed TypeScript compilation and the Vite production build.
-- `pnpm --filter web lint` passed without warnings after removing an unused catch parameter. The current lint script uses Oxlint.
+- `pnpm --filter web lint` passed without warnings after removing an unused catch parameter. That verification used the Oxlint script from the Vite template.
 - The automated checks above ran before React Strict Mode was restored. The health view still worked in the browser after that change.
 
 ## Local Compose verification
@@ -54,6 +55,15 @@ Bruno verified the setup on Windows with WSL 3.0.5.0, Docker Desktop 4.103.0, Do
 - A `psql` query through `docker compose exec` returned `orchest` for both the database and the user. `docker compose exec redis redis-cli -e PING` returned `PONG`.
 - `docker inspect` confirmed that `orchest_postgres_data` is mounted at `/var/lib/postgresql`. Git reported the root `.env` as ignored and `.env.example` as available to track.
 - Docker could not find its credential helper when Bruno ran `docker pull` in a fresh PowerShell. Prepending the Docker Desktop `resources/bin` directory to the session `PATH` and calling its `docker.exe` directly allowed the PostgreSQL and Redis images to download. Bruno used that executable for the successful Compose checks. A permanent fix for the helper lookup is pending.
+
+## Frontend lint verification
+
+Bruno selected TypeScript 6 for the build and lint to use a single compiler version supported by typescript-eslint. The frontend uses ESLint 10.17.0 with typescript-eslint 8.79.0, the React Hooks recommended preset, and the Vite Fast Refresh preset.
+
+- `pnpm --filter web exec tsc --version` reported TypeScript 6.0.3. Bruno ran `pnpm --filter web build` after the compiler change, and both TypeScript and Vite passed.
+- `pnpm --filter web lint` ran `eslint .` and passed after Bruno removed the Oxlint dependency and configuration.
+- `pnpm --filter web exec vitest run` passed both health component tests after the lint migration.
+- The assistant independently passed a TSX snippet with a conditional `useState` call to ESLint via `--stdin`. ESLint reported `react-hooks/rules-of-hooks` and exited with code `1` as expected.
 
 ## Open implementation details
 
@@ -71,4 +81,5 @@ Read AGENTS.md, ORCHEST-PLAN.md, STATUS.md and docs/development/day-01-bootstrap
 | 2026-12-30 | Day 1 backend health route | Locked uv environment, one passing pytest test, and live HTTP 200 on loopback | Vite proxy, browser checks, and Compose baseline |
 | 2026-12-30 | Day 1 frontend health integration | Same-origin browser HTTP 200 and 502, two passing Vitest tests, successful build, and clean Oxlint run | Review integration diff, verify Compose, and complete the quality baseline |
 | 2026-12-30 | Day 1 local Compose baseline | PostgreSQL and Redis healthy, SQL query passed, Redis returned PONG, PostgreSQL volume mounted, and missing password rejected | Review and commit the Compose baseline, then complete the quality checks |
+| 2026-12-30 | Day 1 frontend ESLint | Build passed with TypeScript 6.0.3, ESLint passed and detected a conditional Hook, and two Vitest tests passed | Review and commit the lint setup, then configure backend Ruff |
 
