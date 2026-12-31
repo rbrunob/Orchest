@@ -21,11 +21,11 @@ Planning baseline approved: vision/hybrid MVP, stack, architecture, logical data
 - [ ] Day 17 complete interface and simulation demo
 - [ ] Day 20 tested release and public demo
 
-**Current phase:** Day 1, bootstrap. The local backend route, browser health integration, PostgreSQL and Redis Compose services, ESLint, and Ruff are verified. Shared verification commands and the CI baseline are pending. The roadmap's original dates remain January 4–23, 2027. The log below records actual work dates.
+**Current phase:** Day 1, bootstrap. The local backend route, browser health integration, PostgreSQL and Redis Compose services, and root lint, test, and typecheck commands are verified. The CI baseline is pending. The roadmap's original dates remain January 4–23, 2027. The log below records actual work dates.
 
 ## Next task
 
-Review and commit the Ruff setup. Then add shared verification commands and prepare the CI baseline using the [Day 1 bootstrap guide](docs/development/day-01-bootstrap.md).
+Review and commit the root verification scripts, then prepare the CI baseline using the [Day 1 bootstrap guide](docs/development/day-01-bootstrap.md).
 
 ## Backend health verification
 
@@ -76,6 +76,12 @@ Bruno installed Ruff 0.17.8 with `uv add --dev ruff`. Ruff uses its default rule
 
 The assistant repeated all three checks against the same checkout using the installed binaries in the backend virtual environment and confirmed the results.
 
+## Shared verification commands
+
+- Bruno confirmed that `pnpm lint` from the repository root ran ESLint and Ruff successfully in a new VS Code terminal after correcting an unmatched quote in the Windows system `Path` that prevented `cmd.exe` from finding `uv`.
+- `pnpm test` from the repository root passed both Vitest health component tests and the single Pytest health endpoint test.
+- `pnpm typecheck` from the repository root passed. The assistant also ran the installed TypeScript compiler with `tsc -b` in `apps/web` and confirmed it exited successfully.
+
 ## Open implementation details
 
 Pin compatible supported versions, select a local model after hardware verification, settle exact column lengths/defaults/constraints and Alembic migration design, policy default limits, live revocation implementation, browser-origin/host boundary validation, UI visual design and license attribution. MIT is the planned license but no LICENSE file is present in the inspected snapshot. Preserve approved scope; resolve choices with tested evidence.
@@ -94,4 +100,5 @@ Read AGENTS.md, ORCHEST-PLAN.md, STATUS.md and docs/development/day-01-bootstrap
 | 2026-12-30 | Day 1 local Compose baseline | PostgreSQL and Redis healthy, SQL query passed, Redis returned PONG, PostgreSQL volume mounted, and missing password rejected | Review and commit the Compose baseline, then complete the quality checks |
 | 2026-12-30 | Day 1 frontend ESLint | Build passed with TypeScript 6.0.3, ESLint passed and detected a conditional Hook, and two Vitest tests passed | Review and commit the lint setup, then configure backend Ruff |
 | 2026-12-30 | Day 1 backend Ruff | Lint passed, all three Python files were already formatted, and the health endpoint test passed | Review and commit Ruff, then add shared verification commands and prepare CI |
+| 2026-12-31 | Day 1 root verification scripts | ESLint and Ruff passed, two Vitest tests and one Pytest test passed, and the TypeScript check passed | Review and commit the scripts, then prepare CI |
 

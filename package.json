@@ -10,5 +10,10 @@
       "onFail": "download"
     }
   },
-  "packageManager": "pnpm@11.28.5"
+  "packageManager": "pnpm@11.28.5",
+  "scripts": {
+    "lint": "pnpm --filter web lint && uv run --directory apps/backend --locked ruff check .",
+    "test": "pnpm --filter web exec vitest run && uv run --directory apps/backend --locked pytest -q",
+    "typecheck": "pnpm --filter web exec tsc -b"
+  }
 }
