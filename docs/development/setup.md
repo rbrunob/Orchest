@@ -79,6 +79,12 @@ Recommend a branch name at the start of each feature or roadmap slice and a comm
 
 MIT is the planned license for original work. Check dependency licenses and confirm attribution.
 
+### Pull request handoff
+
+When the branch is ready for a pull request, the assistant prepares a Conventional Commit-style title, a PR description, and the extended description for the merge commit. Write all three in English. Use a summary and a verification section in the PR description and state any known limitations relevant to review. In the extended description, summarize the changes that will reach `main`.
+
+Recommend GitHub's **Squash and merge** by default for short-lived branches. If preserving individual commits or an explicit merge point matters, recommend the appropriate merge method and explain the reason.
+
 ## Project versioning
 
 Orchest uses [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html) for project releases. Development starts at `0.0.0`. The first planned public MVP release is `0.1.0`, tagged `v0.1.0` after the [Day 20 acceptance checks](../learning/roadmap.md).
