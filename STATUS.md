@@ -15,17 +15,18 @@ Planning baseline approved: vision/hybrid MVP, stack, architecture, logical data
 - [x] Day 1 PostgreSQL and Redis services through Docker Compose.
 - [x] Day 1 frontend lint with ESLint.
 - [x] Day 1 backend lint and formatting with Ruff.
+- [x] Day 1 GitHub Actions quality checks on pull requests.
 - [ ] Day 1 repository bootstrap and health checks
 - [ ] Day 6 deterministic async local workflow
 - [ ] Day 12 real hybrid local workflow
 - [ ] Day 17 complete interface and simulation demo
 - [ ] Day 20 tested release and public demo
 
-**Current phase:** Day 1, bootstrap. The local backend route, browser health integration, PostgreSQL and Redis Compose services, and root lint, test, and typecheck commands are verified. The CI baseline is pending. The roadmap's original dates remain January 4–23, 2027. The log below records actual work dates.
+**Current phase:** Day 1, bootstrap. The local backend route, browser health integration, PostgreSQL and Redis Compose services, root verification commands, and pull request CI are verified. The Day 1 acceptance review is pending. The roadmap's original dates remain January 4–23, 2027. The log below records actual work dates.
 
 ## Next task
 
-Review and commit the root verification scripts, then prepare the CI baseline using the [Day 1 bootstrap guide](docs/development/day-01-bootstrap.md).
+Review the [Day 1 acceptance checklist](docs/development/day-01-bootstrap.md#5-acceptance-and-evidence) and confirm license attribution before starting Day 2 persistence and migrations.
 
 ## Backend health verification
 
@@ -82,6 +83,11 @@ The assistant repeated all three checks against the same checkout using the inst
 - `pnpm test` from the repository root passed both Vitest health component tests and the single Pytest health endpoint test.
 - `pnpm typecheck` from the repository root passed. The assistant also ran the installed TypeScript compiler with `tsc -b` in `apps/web` and confirmed it exited successfully.
 
+## Pull request CI verification
+
+- The GitHub Actions `verify` job passed on Ubuntu 24.04. The job installed frontend and backend dependencies from the committed lockfiles and passed `pnpm lint`, `pnpm test`, and `pnpm typecheck`. See the [CI run](https://github.com/rbrunob/Orchest/actions/runs/52894490633).
+- [PR #6](https://github.com/rbrunob/Orchest/pull/6) was squash-merged into `main` on 2026-12-31. CI runs on pull requests targeting `main` and cancels superseded runs for each pull request.
+
 ## Open implementation details
 
 Pin compatible supported versions, select a local model after hardware verification, settle exact column lengths/defaults/constraints and Alembic migration design, policy default limits, live revocation implementation, browser-origin/host boundary validation, UI visual design and license attribution. MIT is the planned license but no LICENSE file is present in the inspected snapshot. Preserve approved scope; resolve choices with tested evidence.
@@ -101,4 +107,5 @@ Read AGENTS.md, ORCHEST-PLAN.md, STATUS.md and docs/development/day-01-bootstrap
 | 2026-12-30 | Day 1 frontend ESLint | Build passed with TypeScript 6.0.3, ESLint passed and detected a conditional Hook, and two Vitest tests passed | Review and commit the lint setup, then configure backend Ruff |
 | 2026-12-30 | Day 1 backend Ruff | Lint passed, all three Python files were already formatted, and the health endpoint test passed | Review and commit Ruff, then add shared verification commands and prepare CI |
 | 2026-12-31 | Day 1 root verification scripts | ESLint and Ruff passed, two Vitest tests and one Pytest test passed, and the TypeScript check passed | Review and commit the scripts, then prepare CI |
+| 2026-12-31 | Day 1 pull request CI | GitHub Actions passed lint, tests, and typecheck on Ubuntu, and PR #6 was squash-merged into `main` | Review Day 1 acceptance |
 
