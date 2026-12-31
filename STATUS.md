@@ -16,17 +16,17 @@ Planning baseline approved: vision/hybrid MVP, stack, architecture, logical data
 - [x] Day 1 frontend lint with ESLint.
 - [x] Day 1 backend lint and formatting with Ruff.
 - [x] Day 1 GitHub Actions quality checks on pull requests.
-- [ ] Day 1 repository bootstrap and health checks
+- [x] Day 1 repository bootstrap and health checks.
 - [ ] Day 6 deterministic async local workflow
 - [ ] Day 12 real hybrid local workflow
 - [ ] Day 17 complete interface and simulation demo
 - [ ] Day 20 tested release and public demo
 
-**Current phase:** Day 1, bootstrap. The local backend route, browser health integration, PostgreSQL and Redis Compose services, root verification commands, and pull request CI are verified. The Day 1 acceptance review is pending. The roadmap's original dates remain January 4–23, 2027. The log below records actual work dates.
+**Current phase:** Day 1 bootstrap accepted. The local backend route, browser health integration, PostgreSQL and Redis Compose services, root verification commands, pull request CI, and MIT license are verified. The roadmap's original dates remain January 4–23, 2027. The log below records actual work dates.
 
 ## Next task
 
-Complete the [Day 1 acceptance review](docs/development/day-01-bootstrap.md#5-acceptance-and-evidence) before starting Day 2 persistence and migrations.
+Review the [Day 2 roadmap](docs/learning/roadmap.md) and plan the first backend persistence and migration task.
 
 ## Backend health verification
 
@@ -92,6 +92,14 @@ The assistant repeated all three checks against the same checkout using the inst
 
 [PR #8](https://github.com/rbrunob/Orchest/pull/8) adds the root [MIT license](LICENSE) with the copyright notice `Copyright (c) 2026 rbrunob`. The license text was compared with the [standard MIT template](https://choosealicense.com/licenses/mit/), with only the year and copyright holder filled in.
 
+## Day 1 acceptance
+
+- Reviewed the [Day 1 checklist](docs/development/day-01-bootstrap.md#5-acceptance-and-evidence) on `main` at `1bb4969`, the squash commit for PR #8. The PR's [GitHub Actions run](https://github.com/rbrunob/Orchest/actions/runs/52899654233) passed.
+- Recorded Git 2.55.0.windows.3, Node.js 24.18.0, and npm 11.16.0 on Windows. The [CI workflow](.github/workflows/ci.yml) installed dependencies from both committed lockfiles on Ubuntu, and the local health and Compose results are recorded above.
+- Confirmed that the local `.env` paths are ignored and absent from the available Git history. A targeted check for common credential formats found no matches in tracked files. The Compose services publish no host ports, the example PostgreSQL password is blank, and CI uses a standard GitHub-hosted runner for pull request checks.
+- `docker compose config --quiet` passed with a temporary placeholder password. The closeout session lacked access to the Docker engine, so acceptance uses Bruno's recorded live PostgreSQL and Redis checks.
+- Bruno explained how Vite forwards the health request, how `uv --directory` selects the backend project from the repository root, and how Compose service names differ from `localhost` when applications run in separate containers.
+
 ## Open implementation details
 
 Pin compatible supported versions, select a local model after hardware verification, settle exact column lengths/defaults/constraints and Alembic migration design, policy default limits, live revocation implementation, browser-origin/host boundary validation, and UI visual design. Preserve approved scope; resolve choices with tested evidence.
@@ -112,4 +120,5 @@ Read AGENTS.md, ORCHEST-PLAN.md, STATUS.md and docs/development/day-01-bootstrap
 | 2026-12-30 | Day 1 backend Ruff | Lint passed, all three Python files were already formatted, and the health endpoint test passed | Review and commit Ruff, then add shared verification commands and prepare CI |
 | 2026-12-31 | Day 1 root verification scripts | ESLint and Ruff passed, two Vitest tests and one Pytest test passed, and the TypeScript check passed | Review and commit the scripts, then prepare CI |
 | 2026-12-31 | Day 1 pull request CI | GitHub Actions passed lint, tests, and typecheck on Ubuntu, and PR #6 was squash-merged into `main` | Review Day 1 acceptance |
+| 2026-12-31 | Day 1 acceptance | Reviewed the bootstrap checklist, confirmed the MIT license and passing PR #8 CI in `main`, and completed the learning review | Plan Day 2 persistence and migrations |
 
