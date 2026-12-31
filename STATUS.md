@@ -12,17 +12,18 @@ Planning baseline approved: vision/hybrid MVP, stack, architecture, logical data
 - [x] Import planning documents into the local checkout and review the diff.
 - [x] Day 1 FastAPI health route and backend test.
 - [x] Day 1 React health view through the Vite proxy.
+- [x] Day 1 PostgreSQL and Redis services through Docker Compose.
 - [ ] Day 1 repository bootstrap and health checks
 - [ ] Day 6 deterministic async local workflow
 - [ ] Day 12 real hybrid local workflow
 - [ ] Day 17 complete interface and simulation demo
 - [ ] Day 20 tested release and public demo
 
-**Current phase:** Day 1, bootstrap. The local backend route and browser health integration are verified. Compose and the full quality baseline are pending. The roadmap's original dates remain January 4–23, 2027. The log below records actual work dates.
+**Current phase:** Day 1, bootstrap. The local backend route, browser health integration, and PostgreSQL and Redis Compose services are verified. The full quality baseline is pending. The roadmap's original dates remain January 4–23, 2027. The log below records actual work dates.
 
 ## Next task
 
-Review the health integration diff before committing. Then add the local Compose baseline and complete the remaining quality checks using the [Day 1 bootstrap guide](docs/development/day-01-bootstrap.md).
+Review and commit the local Compose baseline. Then complete the remaining quality checks using the [Day 1 bootstrap guide](docs/development/day-01-bootstrap.md).
 
 ## Backend health verification
 
@@ -43,6 +44,17 @@ Bruno verified the app locally on Windows with pnpm 11.28.5, Vite 8.4.6, and Vit
 - `pnpm --filter web lint` passed without warnings after removing an unused catch parameter. The current lint script uses Oxlint.
 - The automated checks above ran before React Strict Mode was restored. The health view still worked in the browser after that change.
 
+## Local Compose verification
+
+Bruno verified the setup on Windows with WSL 3.0.5.0, Docker Desktop 4.103.0, Docker Engine 29.10.2, and Docker Compose v5.8.1.
+
+- `docker version` connected the Windows client to the Linux Engine using `desktop-linux`. `docker run --rm hello-world` downloaded the image and printed `Hello from Docker!`.
+- `docker compose config --quiet` passed with the local `.env`. `docker compose --env-file .env.example config --quiet` failed as expected because `POSTGRES_PASSWORD` was empty.
+- `docker compose up -d postgres` and `docker compose up -d redis` started the two services. `docker compose ps` reported both as `healthy`, with internal ports `5432/tcp` and `6379/tcp` and no host mappings.
+- A `psql` query through `docker compose exec` returned `orchest` for both the database and the user. `docker compose exec redis redis-cli -e PING` returned `PONG`.
+- `docker inspect` confirmed that `orchest_postgres_data` is mounted at `/var/lib/postgresql`. Git reported the root `.env` as ignored and `.env.example` as available to track.
+- Docker could not find its credential helper when Bruno ran `docker pull` in a fresh PowerShell. Prepending the Docker Desktop `resources/bin` directory to the session `PATH` and calling its `docker.exe` directly allowed the PostgreSQL and Redis images to download. Bruno used that executable for the successful Compose checks. A permanent fix for the helper lookup is pending.
+
 ## Open implementation details
 
 Pin compatible supported versions, select a local model after hardware verification, settle exact column lengths/defaults/constraints and Alembic migration design, policy default limits, live revocation implementation, browser-origin/host boundary validation, UI visual design and license attribution. MIT is the planned license but no LICENSE file is present in the inspected snapshot. Preserve approved scope; resolve choices with tested evidence.
@@ -58,4 +70,5 @@ Read AGENTS.md, ORCHEST-PLAN.md, STATUS.md and docs/development/day-01-bootstrap
 | 2026-12-29 | Repository inspection | Remote main at 594ef273; README only | Import documents and verify local environment |
 | 2026-12-30 | Day 1 backend health route | Locked uv environment, one passing pytest test, and live HTTP 200 on loopback | Vite proxy, browser checks, and Compose baseline |
 | 2026-12-30 | Day 1 frontend health integration | Same-origin browser HTTP 200 and 502, two passing Vitest tests, successful build, and clean Oxlint run | Review integration diff, verify Compose, and complete the quality baseline |
+| 2026-12-30 | Day 1 local Compose baseline | PostgreSQL and Redis healthy, SQL query passed, Redis returned PONG, PostgreSQL volume mounted, and missing password rejected | Review and commit the Compose baseline, then complete the quality checks |
 
