@@ -14,17 +14,18 @@ Planning baseline approved: vision/hybrid MVP, stack, architecture, logical data
 - [x] Day 1 React health view through the Vite proxy.
 - [x] Day 1 PostgreSQL and Redis services through Docker Compose.
 - [x] Day 1 frontend lint with ESLint.
+- [x] Day 1 backend lint and formatting with Ruff.
 - [ ] Day 1 repository bootstrap and health checks
 - [ ] Day 6 deterministic async local workflow
 - [ ] Day 12 real hybrid local workflow
 - [ ] Day 17 complete interface and simulation demo
 - [ ] Day 20 tested release and public demo
 
-**Current phase:** Day 1, bootstrap. The local backend route, browser health integration, PostgreSQL and Redis Compose services, and frontend ESLint setup are verified. The full quality baseline is pending. The roadmap's original dates remain January 4–23, 2027. The log below records actual work dates.
+**Current phase:** Day 1, bootstrap. The local backend route, browser health integration, PostgreSQL and Redis Compose services, ESLint, and Ruff are verified. Shared verification commands and the CI baseline are pending. The roadmap's original dates remain January 4–23, 2027. The log below records actual work dates.
 
 ## Next task
 
-Review and commit the frontend ESLint setup. Then configure Ruff for the backend and complete the remaining quality checks using the [Day 1 bootstrap guide](docs/development/day-01-bootstrap.md).
+Review and commit the Ruff setup. Then add shared verification commands and prepare the CI baseline using the [Day 1 bootstrap guide](docs/development/day-01-bootstrap.md).
 
 ## Backend health verification
 
@@ -65,6 +66,16 @@ Bruno selected TypeScript 6 for the build and lint to use a single compiler vers
 - `pnpm --filter web exec vitest run` passed both health component tests after the lint migration.
 - The assistant independently passed a TSX snippet with a conditional `useState` call to ESLint via `--stdin`. ESLint reported `react-hooks/rules-of-hooks` and exited with code `1` as expected.
 
+## Backend Ruff verification
+
+Bruno installed Ruff 0.17.8 with `uv add --dev ruff`. Ruff uses its default rules and infers Python 3.13 from `requires-python`. From `apps/backend`:
+
+- `uv run --locked ruff check .` reported `All checks passed!`.
+- `uv run --locked ruff format --check .` reported `3 files already formatted`.
+- `uv run --locked pytest -q` passed the single health endpoint test.
+
+The assistant repeated all three checks against the same checkout using the installed binaries in the backend virtual environment and confirmed the results.
+
 ## Open implementation details
 
 Pin compatible supported versions, select a local model after hardware verification, settle exact column lengths/defaults/constraints and Alembic migration design, policy default limits, live revocation implementation, browser-origin/host boundary validation, UI visual design and license attribution. MIT is the planned license but no LICENSE file is present in the inspected snapshot. Preserve approved scope; resolve choices with tested evidence.
@@ -82,4 +93,5 @@ Read AGENTS.md, ORCHEST-PLAN.md, STATUS.md and docs/development/day-01-bootstrap
 | 2026-12-30 | Day 1 frontend health integration | Same-origin browser HTTP 200 and 502, two passing Vitest tests, successful build, and clean Oxlint run | Review integration diff, verify Compose, and complete the quality baseline |
 | 2026-12-30 | Day 1 local Compose baseline | PostgreSQL and Redis healthy, SQL query passed, Redis returned PONG, PostgreSQL volume mounted, and missing password rejected | Review and commit the Compose baseline, then complete the quality checks |
 | 2026-12-30 | Day 1 frontend ESLint | Build passed with TypeScript 6.0.3, ESLint passed and detected a conditional Hook, and two Vitest tests passed | Review and commit the lint setup, then configure backend Ruff |
+| 2026-12-30 | Day 1 backend Ruff | Lint passed, all three Python files were already formatted, and the health endpoint test passed | Review and commit Ruff, then add shared verification commands and prepare CI |
 
