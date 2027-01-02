@@ -17,16 +17,17 @@ Planning baseline approved: vision/hybrid MVP, stack, architecture, logical data
 - [x] Day 1 backend lint and formatting with Ruff.
 - [x] Day 1 GitHub Actions quality checks on pull requests.
 - [x] Day 1 repository bootstrap and health checks.
+- [x] Day 2 PostgreSQL persistence, initial seed, and workflow creation and retrieval.
 - [ ] Day 6 deterministic async local workflow
 - [ ] Day 12 real hybrid local workflow
 - [ ] Day 17 complete interface and simulation demo
 - [ ] Day 20 tested release and public demo
 
-**Current phase:** Day 2, backend persistence and migrations. Day 1 bootstrap is accepted. The backend persistence dependencies and Alembic scaffold are in place on the Day 2 feature branch. The roadmap's original dates remain January 4–23, 2027. The log below records actual work dates.
+**Current phase:** Day 2 acceptance verified on `feat/day-02-persistence-foundation`. The workflow API, migrations from an empty PostgreSQL database, and repeatable seed are verified. The roadmap's original dates remain January 4–23, 2027. The log below records actual work dates.
 
 ## Next task
 
-Resolve the remaining Ruff import findings, commit the workflow API, and verify migrations and the seed on a fresh database for Day 2 acceptance.
+Review the Day 2 persistence changes for a pull request into `main`, then plan Day 3 workflow revisions and graph persistence.
 
 ## Backend health verification
 
@@ -121,6 +122,9 @@ The assistant repeated all three checks against the same checkout using the inst
 - Bruno registered the workflows router and started the backend. The assistant used HTTPX ASGI transport to confirm that OpenAPI exposes `POST /api/v1/workflows` and `GET /api/v1/workflows/{workflow_id}`, the health endpoint returns `200`, and a whitespace-only workflow name returns `422`. The existing Pytest suite passed one test. Ruff found two import-order issues and an unused `UUID` import.
 - Bruno called `GET /api/v1/workflows/3fa85f64-5717-4562-b3fc-2c963f66afa6` from Swagger UI. The live backend returned `404` with `{"detail":"Workflow not found"}` as expected for that missing UUID.
 - Bruno created a workflow through `POST /api/v1/workflows` in Swagger UI and received `201`. A `GET /api/v1/workflows/{workflow_id}` request with the returned ID returned `200` and the same workflow from PostgreSQL. The assistant reran Pytest with one pass in 0.73 seconds. `ruff format --check .` passed for all 12 files. `ruff check .` still reported two import-order findings and an unused `UUID` import in the configuration and seed files.
+- Bruno corrected the imports and committed the workflow API as `01311ea`. The assistant independently confirmed that `ruff check .` and Pytest passed and that the local migration chain ends at `1a47c9e76fbe`.
+- Bruno created the separate `orchest_day2_57502e2b` PostgreSQL database with `createdb` and temporarily pointed `POSTGRES_DB` at it. `uv run --locked --env-file ../../.env alembic upgrade head` applied `ff4a9813b0e0`, `88922f003add`, and `1a47c9e76fbe` in order. `alembic current` reported `1a47c9e76fbe (head)`. The first `python -m orchest.seed` run created the default policy and text trim tool. The second reported that both already existed.
+- Bruno used `psql` to confirm the test database name and all five expected tables: `alembic_version`, `tools`, `security_policies`, `policy_tools`, and `workflows`. Queries returned one `Default` policy, one inactive `text.trim` at version `1.0.0`, and zero policy tool permissions.
 
 ## Open implementation details
 
@@ -148,4 +152,5 @@ Read AGENTS.md, ORCHEST-PLAN.md, STATUS.md and docs/development/day-01-bootstrap
 | 2027-01-01 | Day 2 initial tool seed | Ran the seed twice and confirmed one inactive `text.trim` catalog entry at version `1.0.0` in PostgreSQL | Review and commit the tool seed, then start workflow persistence |
 | 2027-01-01 | Day 2 workflow schema | Applied revision `1a47c9e76fbe`, verified the policy foreign key, and confirmed `description` accepts `NULL` after a local downgrade and reapply | Review and commit, then add workflow API endpoints |
 | 2027-01-02 | Day 2 workflow API | Verified live creation (`201`), retrieval (`200`), and missing workflow (`404`), plus whitespace-only name validation (`422`) through ASGI | Resolve Ruff imports, commit the API, and verify a clean migration |
+| 2027-01-02 | Day 2 acceptance | Migrated an empty PostgreSQL database to `1a47c9e76fbe`, ran the seed twice, and inspected the five tables and initial records | Review the Day 2 pull request, then plan workflow revisions for Day 3 |
 
