@@ -22,11 +22,11 @@ Planning baseline approved: vision/hybrid MVP, stack, architecture, logical data
 - [ ] Day 17 complete interface and simulation demo
 - [ ] Day 20 tested release and public demo
 
-**Current phase:** Day 1 bootstrap accepted. The local backend route, browser health integration, PostgreSQL and Redis Compose services, root verification commands, pull request CI, and MIT license are verified. The roadmap's original dates remain January 4–23, 2027. The log below records actual work dates.
+**Current phase:** Day 2, backend persistence and migrations. Day 1 bootstrap is accepted. The backend persistence dependencies and Alembic scaffold are in place on the Day 2 feature branch. The roadmap's original dates remain January 4–23, 2027. The log below records actual work dates.
 
 ## Next task
 
-Review the [Day 2 roadmap](docs/learning/roadmap.md) and plan the first backend persistence and migration task.
+Review and commit the PostgreSQL migration foundation, then continue Day 2 with policy and tool persistence and seed data.
 
 ## Backend health verification
 
@@ -100,6 +100,16 @@ The assistant repeated all three checks against the same checkout using the inst
 - `docker compose config --quiet` passed with a temporary placeholder password. The closeout session lacked access to the Docker engine, so acceptance uses Bruno's recorded live PostgreSQL and Redis checks.
 - Bruno explained how Vite forwards the health request, how `uv --directory` selects the backend project from the repository root, and how Compose service names differ from `localhost` when applications run in separate containers.
 
+## Day 2 persistence verification
+
+- Bruno ran `uv add "sqlalchemy>=2,<3" "alembic>=1,<2" "psycopg[binary]>=3,<4"`, `uv run --locked alembic init migrations`, `uv run --locked alembic heads`, and `uv run --locked pytest -q` from `apps/backend`. The lockfile resolves SQLAlchemy 2.1.10, Alembic 1.20.1, and Psycopg 3.3.11. One Pytest test passed.
+- The assistant reran `alembic heads` through the local virtual environment and confirmed it returned no revisions. Running `python -m pytest -q` in that environment passed one test in 0.41 seconds. Ruff flagged the generated import order in `migrations/env.py`; an independent recheck still reported `I001`.
+- Bruno ran `uv run --locked --env-file ../../.env alembic current` from `apps/backend`. After an initial password authentication failure for `orchest` at `127.0.0.1:5432`, the retry connected successfully and reported `PostgresqlImpl` with transactional DDL. No revision was applied at that point.
+- Bruno ran `uv run --locked ruff check --fix migrations` and Ruff reported `7 fixed, 0 remaining`. The assistant reran `ruff check .` and `ruff format --check .` in the backend virtual environment. Lint passed and all six Python files were formatted.
+- The assistant ran `alembic upgrade head --sql` in the backend virtual environment. Revision `ff4a9813b0e0` rendered the `tools` table with UUID and JSONB columns, database-side defaults, and the `pk_tools` and `uq_tools_key` constraints.
+- Bruno applied the migration with `uv run --locked --env-file ../../.env alembic upgrade head`, confirmed `ff4a9813b0e0 (head)` with `alembic current`, and reported one passing Pytest test. The assistant's independent connection to PostgreSQL timed out, so the live database verification relies on Bruno's terminal output.
+- Bruno ran `docker compose -f compose.yaml -f compose.dev.yaml exec -T postgres psql -U orchest -d orchest -c '\d public.tools'`. The live table matched the revision: UUID primary key `pk_tools`, unique `key` constraint `uq_tools_key`, two `jsonb` columns, `is_active` defaulting to `false`, and `created_at` defaulting to `now()` with a time zone. The assistant reran backend lint and Pytest successfully, with one test passing in 0.43 seconds.
+
 ## Open implementation details
 
 Pin compatible supported versions, select a local model after hardware verification, settle exact column lengths/defaults/constraints and Alembic migration design, policy default limits, live revocation implementation, browser-origin/host boundary validation, and UI visual design. Preserve approved scope; resolve choices with tested evidence.
@@ -121,4 +131,5 @@ Read AGENTS.md, ORCHEST-PLAN.md, STATUS.md and docs/development/day-01-bootstrap
 | 2026-12-31 | Day 1 root verification scripts | ESLint and Ruff passed, two Vitest tests and one Pytest test passed, and the TypeScript check passed | Review and commit the scripts, then prepare CI |
 | 2026-12-31 | Day 1 pull request CI | GitHub Actions passed lint, tests, and typecheck on Ubuntu, and PR #6 was squash-merged into `main` | Review Day 1 acceptance |
 | 2026-12-31 | Day 1 acceptance | Reviewed the bootstrap checklist, confirmed the MIT license and passing PR #8 CI in `main`, and completed the learning review | Plan Day 2 persistence and migrations |
+| 2027-01-01 | Day 2 first PostgreSQL migration | Applied revision `ff4a9813b0e0`, inspected `public.tools`, and verified backend lint and Pytest | Review the foundation, then add policy and tool persistence |
 
