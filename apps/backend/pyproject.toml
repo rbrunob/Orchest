@@ -4,8 +4,11 @@ version = "0.0.0"
 description = "The Orchest backend API."
 requires-python = ">=3.13,<3.14"
 dependencies = [
+    "alembic>=1,<2",
     "fastapi>=0.115,<1",
+    "psycopg[binary]>=3,<4",
     "pydantic>=2,<3",
+    "sqlalchemy>=2,<3",
     "uvicorn>=0.34,<1",
 ]
 

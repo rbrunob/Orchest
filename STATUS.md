@@ -17,16 +17,17 @@ Planning baseline approved: vision/hybrid MVP, stack, architecture, logical data
 - [x] Day 1 backend lint and formatting with Ruff.
 - [x] Day 1 GitHub Actions quality checks on pull requests.
 - [x] Day 1 repository bootstrap and health checks.
+- [x] Day 2 PostgreSQL persistence, initial seed, and workflow creation and retrieval.
 - [ ] Day 6 deterministic async local workflow
 - [ ] Day 12 real hybrid local workflow
 - [ ] Day 17 complete interface and simulation demo
 - [ ] Day 20 tested release and public demo
 
-**Current phase:** Day 1 bootstrap accepted. The local backend route, browser health integration, PostgreSQL and Redis Compose services, root verification commands, pull request CI, and MIT license are verified. The roadmap's original dates remain January 4–23, 2027. The log below records actual work dates.
+**Current phase:** Day 2 acceptance verified on `feat/day-02-persistence-foundation`. The workflow API, migrations from an empty PostgreSQL database, and repeatable seed are verified. The roadmap's original dates remain January 4–23, 2027. The log below records actual work dates.
 
 ## Next task
 
-Review the [Day 2 roadmap](docs/learning/roadmap.md) and plan the first backend persistence and migration task.
+Review the Day 2 persistence changes for a pull request into `main`, then plan Day 3 workflow revisions and graph persistence.
 
 ## Backend health verification
 
@@ -100,6 +101,31 @@ The assistant repeated all three checks against the same checkout using the inst
 - `docker compose config --quiet` passed with a temporary placeholder password. The closeout session lacked access to the Docker engine, so acceptance uses Bruno's recorded live PostgreSQL and Redis checks.
 - Bruno explained how Vite forwards the health request, how `uv --directory` selects the backend project from the repository root, and how Compose service names differ from `localhost` when applications run in separate containers.
 
+## Day 2 persistence verification
+
+- Bruno ran `uv add "sqlalchemy>=2,<3" "alembic>=1,<2" "psycopg[binary]>=3,<4"`, `uv run --locked alembic init migrations`, `uv run --locked alembic heads`, and `uv run --locked pytest -q` from `apps/backend`. The lockfile resolves SQLAlchemy 2.1.10, Alembic 1.20.1, and Psycopg 3.3.11. One Pytest test passed.
+- The assistant reran `alembic heads` through the local virtual environment and confirmed it returned no revisions. Running `python -m pytest -q` in that environment passed one test in 0.41 seconds. Ruff flagged the generated import order in `migrations/env.py`; an independent recheck still reported `I001`.
+- Bruno ran `uv run --locked --env-file ../../.env alembic current` from `apps/backend`. After an initial password authentication failure for `orchest` at `127.0.0.1:5432`, the retry connected successfully and reported `PostgresqlImpl` with transactional DDL. No revision was applied at that point.
+- Bruno ran `uv run --locked ruff check --fix migrations` and Ruff reported `7 fixed, 0 remaining`. The assistant reran `ruff check .` and `ruff format --check .` in the backend virtual environment. Lint passed and all six Python files were formatted.
+- The assistant ran `alembic upgrade head --sql` in the backend virtual environment. Revision `ff4a9813b0e0` rendered the `tools` table with UUID and JSONB columns, database-side defaults, and the `pk_tools` and `uq_tools_key` constraints.
+- Bruno applied the migration with `uv run --locked --env-file ../../.env alembic upgrade head`, confirmed `ff4a9813b0e0 (head)` with `alembic current`, and reported one passing Pytest test. The assistant's independent connection to PostgreSQL timed out, so the live database verification relies on Bruno's terminal output.
+- Bruno ran `docker compose -f compose.yaml -f compose.dev.yaml exec -T postgres psql -U orchest -d orchest -c '\d public.tools'`. The live table matched the revision: UUID primary key `pk_tools`, unique `key` constraint `uq_tools_key`, two `jsonb` columns, `is_active` defaulting to `false`, and `created_at` defaulting to `now()` with a time zone. The assistant reran backend lint and Pytest successfully, with one test passing in 0.43 seconds.
+- Bruno ran Ruff and reviewed the offline SQL for revision `88922f003add`. The assistant independently rendered the upgrade and downgrade SQL. The upgrade creates `security_policies` and `policy_tools` with four positive-limit checks, unique policy names, a composite permission key, and two foreign keys. The downgrade drops `policy_tools` first. Ruff lint and formatting checks passed for all seven Python files.
+- Bruno applied revision `88922f003add`, confirmed it was `(head)` with `alembic current`, and inspected both tables and their constraints in PostgreSQL using `psql`.
+- Bruno ran `uv run --locked --env-file ../../.env python -m orchest.seed` twice from `apps/backend`. The first run reported `created`, the second reported `already exists`, and a PostgreSQL query returned one `Default` policy with `allowed_tools = 0`. The assistant reran Ruff lint and formatting checks successfully and confirmed that one Pytest test passed.
+- Bruno ran `psql` through `docker compose exec` with `ON_ERROR_STOP=1` in a transaction and attempted `UPDATE public.security_policies SET max_tool_calls = 0 WHERE name = 'Default'`. PostgreSQL rejected the update with `ck_security_policies_max_tool_calls_positive` as expected.
+- Bruno ran `uv run --locked --env-file ../../.env python -m orchest.seed` twice after adding `text.trim`. The first run reported `Text trim tool created.` and the second reported `Text trim tool already exists.` Both runs found the existing default policy. The assistant confirmed that Ruff lint and formatting passed for `src/orchest/seed.py`.
+- Bruno ran `SELECT key, version, is_active FROM public.tools WHERE key = 'text.trim';` through `psql` in the PostgreSQL container. The query returned one row for `text.trim`, with version `1.0.0` and `is_active = false`.
+- Bruno applied the workflow migration with `alembic upgrade head` and reported `(head)` from `alembic current`. The assistant confirmed `1a47c9e76fbe (head)` in the local revision chain and initially rendered SQL with `description TEXT NOT NULL`. Ruff lint and formatting passed.
+- Bruno inspected `public.workflows` with `psql` and confirmed the primary and foreign keys, `description NOT NULL`, and a row count of zero. After Bruno changed the uncommitted revision to `nullable=True`, the assistant confirmed that its offline upgrade SQL renders `description TEXT` and its offline downgrade drops only `workflows`. A repeated `upgrade head` left the already-applied revision unchanged.
+- Bruno ran `alembic downgrade 88922f003add`, reapplied the corrected migration with `alembic upgrade head`, and confirmed `(head)` with `alembic current`. The `psql` description of `public.workflows` confirmed that `description` now accepts `NULL`. The assistant reran Ruff lint and formatting and Pytest on the backend. All nine Python files passed the formatting check, lint passed, and one test passed in 0.50 seconds.
+- Bruno registered the workflows router and started the backend. The assistant used HTTPX ASGI transport to confirm that OpenAPI exposes `POST /api/v1/workflows` and `GET /api/v1/workflows/{workflow_id}`, the health endpoint returns `200`, and a whitespace-only workflow name returns `422`. The existing Pytest suite passed one test. Ruff found two import-order issues and an unused `UUID` import.
+- Bruno called `GET /api/v1/workflows/3fa85f64-5717-4562-b3fc-2c963f66afa6` from Swagger UI. The live backend returned `404` with `{"detail":"Workflow not found"}` as expected for that missing UUID.
+- Bruno created a workflow through `POST /api/v1/workflows` in Swagger UI and received `201`. A `GET /api/v1/workflows/{workflow_id}` request with the returned ID returned `200` and the same workflow from PostgreSQL. The assistant reran Pytest with one pass in 0.73 seconds. `ruff format --check .` passed for all 12 files. `ruff check .` still reported two import-order findings and an unused `UUID` import in the configuration and seed files.
+- Bruno corrected the imports and committed the workflow API as `01311ea`. The assistant independently confirmed that `ruff check .` and Pytest passed and that the local migration chain ends at `1a47c9e76fbe`.
+- Bruno created the separate `orchest_day2_57502e2b` PostgreSQL database with `createdb` and temporarily pointed `POSTGRES_DB` at it. `uv run --locked --env-file ../../.env alembic upgrade head` applied `ff4a9813b0e0`, `88922f003add`, and `1a47c9e76fbe` in order. `alembic current` reported `1a47c9e76fbe (head)`. The first `python -m orchest.seed` run created the default policy and text trim tool. The second reported that both already existed.
+- Bruno used `psql` to confirm the test database name and all five expected tables: `alembic_version`, `tools`, `security_policies`, `policy_tools`, and `workflows`. Queries returned one `Default` policy, one inactive `text.trim` at version `1.0.0`, and zero policy tool permissions.
+
 ## Open implementation details
 
 Pin compatible supported versions, select a local model after hardware verification, settle exact column lengths/defaults/constraints and Alembic migration design, policy default limits, live revocation implementation, browser-origin/host boundary validation, and UI visual design. Preserve approved scope; resolve choices with tested evidence.
@@ -121,4 +147,10 @@ Read AGENTS.md, ORCHEST-PLAN.md, STATUS.md and docs/development/day-01-bootstrap
 | 2026-12-31 | Day 1 root verification scripts | ESLint and Ruff passed, two Vitest tests and one Pytest test passed, and the TypeScript check passed | Review and commit the scripts, then prepare CI |
 | 2026-12-31 | Day 1 pull request CI | GitHub Actions passed lint, tests, and typecheck on Ubuntu, and PR #6 was squash-merged into `main` | Review Day 1 acceptance |
 | 2026-12-31 | Day 1 acceptance | Reviewed the bootstrap checklist, confirmed the MIT license and passing PR #8 CI in `main`, and completed the learning review | Plan Day 2 persistence and migrations |
+| 2027-01-01 | Day 2 first PostgreSQL migration | Applied revision `ff4a9813b0e0`, inspected `public.tools`, and verified backend lint and Pytest | Review the foundation, then add policy and tool persistence |
+| 2027-01-01 | Day 2 security policies and default seed | Verified revision `88922f003add`, one default policy after two runs, zero permissions, and rejection of a zero tool-call limit | Review and commit, then continue Day 2 persistence |
+| 2027-01-01 | Day 2 initial tool seed | Ran the seed twice and confirmed one inactive `text.trim` catalog entry at version `1.0.0` in PostgreSQL | Review and commit the tool seed, then start workflow persistence |
+| 2027-01-01 | Day 2 workflow schema | Applied revision `1a47c9e76fbe`, verified the policy foreign key, and confirmed `description` accepts `NULL` after a local downgrade and reapply | Review and commit, then add workflow API endpoints |
+| 2027-01-02 | Day 2 workflow API | Verified live creation (`201`), retrieval (`200`), and missing workflow (`404`), plus whitespace-only name validation (`422`) through ASGI | Resolve Ruff imports, commit the API, and verify a clean migration |
+| 2027-01-02 | Day 2 acceptance | Migrated an empty PostgreSQL database to `1a47c9e76fbe`, ran the seed twice, and inspected the five tables and initial records | Review the Day 2 pull request, then plan workflow revisions for Day 3 |
 
