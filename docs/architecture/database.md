@@ -15,11 +15,13 @@ Approved baseline: 13 tables. Physical DDL, precise lengths, nullability/default
 | executions | id UUID PK; workflow_version_id UUID FK; status VARCHAR; input, output, config_snapshot, error JSONB (nullable as lifecycle requires); worker_token UUID nullable; heartbeat_at nullable; created_at, started_at nullable, finished_at nullable; UNIQUE(id,workflow_version_id) for composite step integrity |
 | execution_steps | id UUID PK; execution_id UUID; workflow_version_id UUID; node_id UUID; status VARCHAR; input, output, error, metrics JSONB; attempts INT >=0; started_at, finished_at nullable; composite FK(execution_id,workflow_version_id) and FK(workflow_version_id,node_id); UNIQUE(execution_id,node_id) |
 | outbox_events | id UUID PK; execution_id UUID FK; event_type VARCHAR; payload JSONB (minimal ID data); status VARCHAR pending/published/failed; attempts INT; next_attempt_at; locked_until nullable; last_error TEXT nullable; created_at, published_at nullable; unique logical dispatch per run where needed |
-| security_policies | id UUID PK; name VARCHAR; description TEXT; max_execution_seconds, max_workflow_steps, max_tool_calls, max_agent_iterations INT positive; created_at, updated_at |
+| security_policies | id UUID PK; name VARCHAR UNIQUE; description TEXT; max_execution_seconds, max_workflow_steps, max_tool_calls, max_agent_iterations INT positive; created_at, updated_at |
 | policy_tools | policy_id UUID FK; tool_id UUID FK; composite PK(policy_id,tool_id) |
 | audit_logs | id UUID PK; execution_id UUID FK nullable; step_id UUID FK nullable; event_type, severity, resource_type VARCHAR; resource_id UUID nullable for generalized resource; details JSONB; created_at |
 
 In the workflow_edges row, version_id denotes workflow_version_id. Enforce matching audit step/run if both are supplied. Config/output nullability reflects draft/lifecycle. Use non-null required statuses, IDs, core timestamps and constraints; reject incomplete or invalid graph at run time.
+
+Policy names are unique in the catalog so each name identifies a single choice in the workflow editor. Workflows reference policies by ID and can share the same policy.
 
 ```mermaid
 erDiagram

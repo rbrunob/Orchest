@@ -26,7 +26,7 @@ Planning baseline approved: vision/hybrid MVP, stack, architecture, logical data
 
 ## Next task
 
-Review and commit the PostgreSQL migration foundation, then continue Day 2 with policy and tool persistence and seed data.
+Review and commit the policy migration and default seed, then continue Day 2 with the initial tool and workflow persistence.
 
 ## Backend health verification
 
@@ -109,6 +109,10 @@ The assistant repeated all three checks against the same checkout using the inst
 - The assistant ran `alembic upgrade head --sql` in the backend virtual environment. Revision `ff4a9813b0e0` rendered the `tools` table with UUID and JSONB columns, database-side defaults, and the `pk_tools` and `uq_tools_key` constraints.
 - Bruno applied the migration with `uv run --locked --env-file ../../.env alembic upgrade head`, confirmed `ff4a9813b0e0 (head)` with `alembic current`, and reported one passing Pytest test. The assistant's independent connection to PostgreSQL timed out, so the live database verification relies on Bruno's terminal output.
 - Bruno ran `docker compose -f compose.yaml -f compose.dev.yaml exec -T postgres psql -U orchest -d orchest -c '\d public.tools'`. The live table matched the revision: UUID primary key `pk_tools`, unique `key` constraint `uq_tools_key`, two `jsonb` columns, `is_active` defaulting to `false`, and `created_at` defaulting to `now()` with a time zone. The assistant reran backend lint and Pytest successfully, with one test passing in 0.43 seconds.
+- Bruno ran Ruff and reviewed the offline SQL for revision `88922f003add`. The assistant independently rendered the upgrade and downgrade SQL. The upgrade creates `security_policies` and `policy_tools` with four positive-limit checks, unique policy names, a composite permission key, and two foreign keys. The downgrade drops `policy_tools` first. Ruff lint and formatting checks passed for all seven Python files.
+- Bruno applied revision `88922f003add`, confirmed it was `(head)` with `alembic current`, and inspected both tables and their constraints in PostgreSQL using `psql`.
+- Bruno ran `uv run --locked --env-file ../../.env python -m orchest.seed` twice from `apps/backend`. The first run reported `created`, the second reported `already exists`, and a PostgreSQL query returned one `Default` policy with `allowed_tools = 0`. The assistant reran Ruff lint and formatting checks successfully and confirmed that one Pytest test passed.
+- Bruno ran `psql` through `docker compose exec` with `ON_ERROR_STOP=1` in a transaction and attempted `UPDATE public.security_policies SET max_tool_calls = 0 WHERE name = 'Default'`. PostgreSQL rejected the update with `ck_security_policies_max_tool_calls_positive` as expected.
 
 ## Open implementation details
 
@@ -132,4 +136,5 @@ Read AGENTS.md, ORCHEST-PLAN.md, STATUS.md and docs/development/day-01-bootstrap
 | 2026-12-31 | Day 1 pull request CI | GitHub Actions passed lint, tests, and typecheck on Ubuntu, and PR #6 was squash-merged into `main` | Review Day 1 acceptance |
 | 2026-12-31 | Day 1 acceptance | Reviewed the bootstrap checklist, confirmed the MIT license and passing PR #8 CI in `main`, and completed the learning review | Plan Day 2 persistence and migrations |
 | 2027-01-01 | Day 2 first PostgreSQL migration | Applied revision `ff4a9813b0e0`, inspected `public.tools`, and verified backend lint and Pytest | Review the foundation, then add policy and tool persistence |
+| 2027-01-01 | Day 2 security policies and default seed | Verified revision `88922f003add`, one default policy after two runs, zero permissions, and rejection of a zero tool-call limit | Review and commit, then continue Day 2 persistence |
 
