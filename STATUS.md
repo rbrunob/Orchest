@@ -26,7 +26,7 @@ Planning baseline approved: vision/hybrid MVP, stack, architecture, logical data
 
 ## Next task
 
-Review and commit the `text.trim` tool seed, then start the initial workflow persistence task for Day 2.
+Review and commit the workflow migration, then add the first API endpoints to create and read a workflow.
 
 ## Backend health verification
 
@@ -115,6 +115,9 @@ The assistant repeated all three checks against the same checkout using the inst
 - Bruno ran `psql` through `docker compose exec` with `ON_ERROR_STOP=1` in a transaction and attempted `UPDATE public.security_policies SET max_tool_calls = 0 WHERE name = 'Default'`. PostgreSQL rejected the update with `ck_security_policies_max_tool_calls_positive` as expected.
 - Bruno ran `uv run --locked --env-file ../../.env python -m orchest.seed` twice after adding `text.trim`. The first run reported `Text trim tool created.` and the second reported `Text trim tool already exists.` Both runs found the existing default policy. The assistant confirmed that Ruff lint and formatting passed for `src/orchest/seed.py`.
 - Bruno ran `SELECT key, version, is_active FROM public.tools WHERE key = 'text.trim';` through `psql` in the PostgreSQL container. The query returned one row for `text.trim`, with version `1.0.0` and `is_active = false`.
+- Bruno applied the workflow migration with `alembic upgrade head` and reported `(head)` from `alembic current`. The assistant confirmed `1a47c9e76fbe (head)` in the local revision chain and initially rendered SQL with `description TEXT NOT NULL`. Ruff lint and formatting passed.
+- Bruno inspected `public.workflows` with `psql` and confirmed the primary and foreign keys, `description NOT NULL`, and a row count of zero. After Bruno changed the uncommitted revision to `nullable=True`, the assistant confirmed that its offline upgrade SQL renders `description TEXT` and its offline downgrade drops only `workflows`. A repeated `upgrade head` left the already-applied revision unchanged.
+- Bruno ran `alembic downgrade 88922f003add`, reapplied the corrected migration with `alembic upgrade head`, and confirmed `(head)` with `alembic current`. The `psql` description of `public.workflows` confirmed that `description` now accepts `NULL`. The assistant reran Ruff lint and formatting and Pytest on the backend. All nine Python files passed the formatting check, lint passed, and one test passed in 0.50 seconds.
 
 ## Open implementation details
 
@@ -140,4 +143,5 @@ Read AGENTS.md, ORCHEST-PLAN.md, STATUS.md and docs/development/day-01-bootstrap
 | 2027-01-01 | Day 2 first PostgreSQL migration | Applied revision `ff4a9813b0e0`, inspected `public.tools`, and verified backend lint and Pytest | Review the foundation, then add policy and tool persistence |
 | 2027-01-01 | Day 2 security policies and default seed | Verified revision `88922f003add`, one default policy after two runs, zero permissions, and rejection of a zero tool-call limit | Review and commit, then continue Day 2 persistence |
 | 2027-01-01 | Day 2 initial tool seed | Ran the seed twice and confirmed one inactive `text.trim` catalog entry at version `1.0.0` in PostgreSQL | Review and commit the tool seed, then start workflow persistence |
+| 2027-01-01 | Day 2 workflow schema | Applied revision `1a47c9e76fbe`, verified the policy foreign key, and confirmed `description` accepts `NULL` after a local downgrade and reapply | Review and commit, then add workflow API endpoints |
 
