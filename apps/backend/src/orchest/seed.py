@@ -1,11 +1,9 @@
-from uuid import UUID, uuid4
+from uuid import uuid4
 
 from sqlalchemy import Connection, bindparam, create_engine, text
 from sqlalchemy.dialects.postgresql import JSONB
 
-from orchest.config import get_database_url
-
-DEFAULT_POLICY_ID = UUID("0d9d2f5e-cafc-42d3-bf65-24fb55a9a655")
+from orchest.config import DEFAULT_POLICY_ID, get_database_url
 
 
 def seed_text_trim(connection: Connection) -> bool:

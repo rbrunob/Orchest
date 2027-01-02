@@ -4,7 +4,10 @@ from typing import Literal
 from fastapi import FastAPI
 from pydantic import BaseModel
 
+from orchest.workflows.routes import router as workflows_router
+
 app = FastAPI(title="Orchest API", version=version("orchest"))
+app.include_router(workflows_router)
 
 
 class HealthResponse(BaseModel):
