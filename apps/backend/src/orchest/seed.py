@@ -1,10 +1,50 @@
-from uuid import UUID
+from uuid import UUID, uuid4
 
-from sqlalchemy import create_engine, text
+from sqlalchemy import Connection, bindparam, create_engine, text
+from sqlalchemy.dialects.postgresql import JSONB
 
 from orchest.config import get_database_url
 
 DEFAULT_POLICY_ID = UUID("0d9d2f5e-cafc-42d3-bf65-24fb55a9a655")
+
+
+def seed_text_trim(connection: Connection) -> bool:
+    text_schema = {
+        "type": "object",
+        "properties": {
+            "text": {"type": "string", "maxLength": 2048},
+        },
+        "required": ["text"],
+        "additionalProperties": False,
+    }
+
+    statement = text("""
+        INSERT INTO public.tools (
+            id, key, name, description, version,
+            input_schema, output_schema, is_active
+        )
+        VALUES (
+            :id, :key, :name, :description, :version,
+            :input_schema, :output_schema, FALSE
+        )
+        ON CONFLICT (key) DO NOTHING
+        RETURNING id
+    """).bindparams(
+        bindparam("input_schema", type_=JSONB()),
+        bindparam("output_schema", type_=JSONB()),
+    )
+
+    tool = {
+        "id": uuid4(),
+        "key": "text.trim",
+        "name": "Trim Text",
+        "description": "Remove leading and trailing whitespace from text.",
+        "version": "1.0.0",
+        "input_schema": text_schema,
+        "output_schema": text_schema,
+    }
+    inserted_id = connection.execute(statement, tool).scalar_one_or_none()
+    return inserted_id is not None
 
 
 def main() -> None:
@@ -34,6 +74,7 @@ def main() -> None:
     try:
         with engine.begin() as connection:
             inserted_id = connection.execute(statement, policy).scalar_one_or_none()
+            tool_created = seed_text_trim(connection)
     finally:
         engine.dispose()
 
@@ -41,6 +82,11 @@ def main() -> None:
         print("Default security policy already exists.")
     else:
         print("Default security policy created.")
+
+    if tool_created:
+        print("Text trim tool created.")
+    else:
+        print("Text trim tool already exists.")
 
 
 if __name__ == "__main__":
